@@ -1,0 +1,93 @@
+name: Build and Release Windows App
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $tag = "${{ inputs.tag }}"
+          } else {
+            $tag = "${{ github.ref_name }}"
+          }
+          $ver = $tag -replace "^v", ""
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build portable executable & zip
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File packaging/build.ps1 -Version "${{ steps.version.outputs.version }}"
+
+      - name: Build Windows Setup installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            $defaultIscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            if (Test-Path $defaultIscc) {
+              $isccPath = $defaultIscc
+            } else {
+              choco install innosetup -y --no-progress
+              $isccPath = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            }
+          } else {
+            $isccPath = $iscc.Source
+          }
+          & $isccPath "/DMyAppVersion=${{ steps.version.outputs.version }}" "packaging\installer.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify release artifacts
+        shell: pwsh
+        run: |
+          Get-ChildItem dist\*.exe, dist\*.zip | Select-Object Name, Length
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "咕咕嘎嘎视频桌宠 ${{ steps.version.outputs.tag }}"
+          generate_release_notes: true
+          body: |
+            ## 下载说明（Windows 10 / 11）
+
+            - **标准安装包（推荐）**：下载 `GogaPet-Windows-Setup.exe`，支持「仅为我安装」（无需管理员权限），可选桌面快捷方式与开机自启。
+            - **绿色免安装版**：下载 `GogaPet-Windows-Portable.zip`，解压后双击 `GogaPet.exe` 即可运行。
+
+            > 首次运行如遇 Windows SmartScreen 提示，点击「更多信息 → 仍要运行」即可。
+            > 在线体验与下载页：https://zhx-ic.github.io/goga-pet/
+          files: |
+            dist/GogaPet-Windows-Setup.exe
+            dist/GogaPet-Windows-Portable.zip

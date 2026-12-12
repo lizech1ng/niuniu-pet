@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Build & packaging artifacts
+_build/
+build/
+dist/
+*.spec
+*.exe
+*.zip
+*.rar
+
+# Runtime user config & debug outputs
+config/settings.json
+config/todos.json
+assets/_debug/
+raw_videos/
+_cfg_bak/
+_offwork_ui_verify.png
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

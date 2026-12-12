@@ -1,0 +1,12 @@
+{
+  "id": "bear",
+  "name": "小熊家居服",
+  "fps": 22.38,
+  "mouse_fps": 22.38,
+  "slam_fps": 30.0,
+  "idle_fps": 7.0,
+  "slam_start_idle": 2.0,
+  "slam_start_retract": 12.0,
+  "slam_impact_frame": 41.0,
+  "slam_end_pose": "out"
+}

@@ -1,0 +1,17 @@
+{
+  "fps": 22.38,
+  "idle_frames": 97,
+  "typing_frames": 97,
+  "frame_size": 440,
+  "slam_frames": 43,
+  "slam_fps": 30.0,
+  "mouse_frames": 97,
+  "mouse_fps": 22.38,
+  "id": "piggy",
+  "name": "粉色小猪装",
+  "idle_fps": 22.38,
+  "slam_start_idle": 2.0,
+  "slam_start_retract": 14.0,
+  "slam_impact_frame": 29.0,
+  "slam_end_pose": "in"
+}

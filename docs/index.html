@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>咕咕嘎嘎视频桌宠 (GogaPet) — 免费开源 Windows 视频桌宠</title>
+  <meta name="description" content="一只住在你 Windows 桌面上的咕咕嘎嘎视频桌宠：陪你打字、晃鼠标、回车拍桌、上下班倒计时与今日待办，完全本地运行、免费开源。" />
+  <link rel="icon" href="./assets/app_icon.ico" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="bg-decor bg-decor-1"></div>
+  <div class="bg-decor bg-decor-2"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#">
+        <span class="brand-badge">🐷</span>
+        <span class="brand-name">咕咕嘎嘎视频桌宠</span>
+        <span class="brand-tag" id="version-badge">v1.0.0</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#playground">在线逗它</a>
+        <a href="#features">核心功能</a>
+        <a href="#download">立即下载</a>
+        <a href="#faq">常见问题</a>
+        <a class="nav-github" href="https://github.com/zhx-ic/goga-pet" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="playground">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill-badge">✨ Windows 免费开源 · 100% 本地零联网</div>
+          <h1>一只陪你敲代码的<br /><span class="accent">咕咕嘎嘎</span>视频桌宠</h1>
+          <p class="hero-desc">
+            你敲键盘，它也伸手疯狂打字并冒出小键帽；你晃鼠标，它跟着滑动；按下回车直接拍桌庆祝；
+            单击打开奶油风上下班倒计时，双击记下今日待办。
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" id="btn-setup" href="https://github.com/zhx-ic/goga-pet/releases/latest/download/GogaPet-Windows-Setup.exe">
+              <span>⬇️ 下载 Windows 安装包</span>
+              <small id="setup-meta">Setup.exe · 推荐</small>
+            </a>
+            <a class="btn btn-secondary" id="btn-portable" href="https://github.com/zhx-ic/goga-pet/releases/latest/download/GogaPet-Windows-Portable.zip">
+              <span>📦 下载绿色免安装版</span>
+              <small id="portable-meta">Portable.zip</small>
+            </a>
+          </div>
+
+          <div class="trust-row">
+            <span>🪟 Windows 10 / 11</span>
+            <span>🔒 不联网、不记录输入</span>
+            <span>📜 MIT 开源协议</span>
+          </div>
+        </div>
+
+        <div class="stage-card">
+          <div class="stage-header">
+            <div class="skin-tabs" role="tablist" aria-label="切换桌宠皮肤">
+              <button class="skin-tab active" data-skin="piggy" type="button">🐷 粉色小猪装</button>
+              <button class="skin-tab" data-skin="bear" type="button">🧸 小熊家居服</button>
+            </div>
+            <span class="state-pill" id="state-pill">发呆中</span>
+          </div>
+
+          <div class="pet-stage" id="pet-stage" tabindex="0" aria-label="交互式桌宠演示区域，试着敲击键盘或移动鼠标">
+            <div class="bubble-layer" id="bubble-layer"></div>
+            <img id="pet-img" class="pet-img" src="./assets/skins/piggy/idle.webp" alt="咕咕嘎嘎视频桌宠动态预览" />
+            <div class="stage-hint">💡 直接敲键盘 / 晃鼠标 / 按 Enter 试试看！</div>
+          </div>
+
+          <div class="stage-controls">
+            <button class="ctrl-btn" data-action="typing" type="button">⌨️ 敲键盘</button>
+            <button class="ctrl-btn" data-action="mouse" type="button">🖱️ 晃鼠标</button>
+            <button class="ctrl-btn" data-action="slam" type="button">💥 回车拍桌</button>
+            <button class="ctrl-btn" data-action="offwork" type="button">🎉 下班庆祝</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>不止卖萌，还很实用</h2>
+          <p>专为 Windows 桌面打工人与开发者打造的轻量陪伴工具</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon icon-pink">⌨️</div>
+            <h3>键盘鼠标实时联动</h3>
+            <p>基于轮廓匹配有限状态机（FSM），打字、鼠标移动、回车拍桌与待机无缝衔接，告别瞬移与鬼影；支持彩色按键气泡弹出。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon icon-yellow">👕</div>
+            <h3>双皮肤一键换装</h3>
+            <p>内置「粉色小猪装」与「小熊家居服」两套高精度导向滤波抠图透明 WebP 皮肤，深色壁纸下也无白边，支持 140~520 px 自由缩放。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon icon-blue">⏰</div>
+            <h3>上下班计时 &amp; 下班庆祝</h3>
+            <p>单击桌宠呼出奶油风悬浮卡片，自由切换「上班专注计时」与「下班倒计时」。倒计时归零自动播放下班庆祝视频并切换摸鱼睡觉态。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon icon-lavender">📝</div>
+            <h3>双击呼出今日待办</h3>
+            <p>内置轻量奶油风待办清单，回车快速添加、点击勾选进度条、双击条目原地编辑，自动持久化保存在本地 JSON 文件中。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="download-section" id="download">
+      <div class="container">
+        <div class="download-box">
+          <div class="download-info">
+            <h2>准备好领养它了吗？</h2>
+            <p>提供两种 Windows 获取方式，也可以直接克隆源码运行或自行打包。</p>
+            <div class="release-notes-link">
+              当前版本：<strong id="release-version">Latest Release</strong>
+              · <a href="https://github.com/zhx-ic/goga-pet/releases" target="_blank" rel="noopener">查看所有发布版本 →</a>
+            </div>
+          </div>
+
+          <div class="download-cards">
+            <a class="dl-card dl-primary" id="card-setup" href="https://github.com/zhx-ic/goga-pet/releases/latest/download/GogaPet-Windows-Setup.exe">
+              <div class="dl-title">🪟 Windows 安装包（推荐）</div>
+              <div class="dl-file">GogaPet-Windows-Setup.exe</div>
+              <div class="dl-desc">支持「仅为我安装」（免管理员权限），可选创建桌面快捷方式与开机自启。</div>
+            </a>
+
+            <a class="dl-card" id="card-portable" href="https://github.com/zhx-ic/goga-pet/releases/latest/download/GogaPet-Windows-Portable.zip">
+              <div class="dl-title">📦 绿色免安装压缩包</div>
+              <div class="dl-file">GogaPet-Windows-Portable.zip</div>
+              <div class="dl-desc">解压后双击 GogaPet.exe 即开即用，不写注册表，配置存在同目录 config/。</div>
+            </a>
+          </div>
+
+          <div class="code-box">
+            <div class="code-title">或者从源码运行（Python 3.10+）</div>
+            <pre><code>git clone https://github.com/zhx-ic/goga-pet.git
+cd goga-pet
+pip install -r requirements.txt
+python main.py</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2>常见问题</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>首次运行安装包时被 Windows SmartScreen 拦截怎么办？</summary>
+            <p>个人开源项目未购买商业代码签名证书，Windows 可能会弹出「Windows 已保护你的电脑」。点击 <strong>「更多信息 → 仍要运行」</strong> 即可；也可以直接查看全部开源代码并自行运行或打包。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>它会偷看我打的字或联网上传隐私吗？</summary>
+            <p>完全不会。项目源码 100% 公开且不含任何网络请求代码，只在本地通过 Windows API 感知按键按下与鼠标移动来切换动画，不记录也不保存任何输入内容。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>玩某些全屏游戏时桌宠不动或被遮挡？</summary>
+            <p>以管理员身份运行的游戏会屏蔽普通权限程序的全局按键检测，右键以管理员身份启动 GogaPet 即可恢复；独占全屏游戏会覆盖置顶窗口，建议将游戏改为「无边框窗口」模式。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Made with ❤️ by <a href="https://github.com/zhx-ic" target="_blank" rel="noopener">zhx-ic</a> · MIT License</p>
+      <p>灵感与发布体验致敬 <a href="https://github.com/ElloboDK/KeyCat" target="_blank" rel="noopener">ElloboDK/KeyCat</a></p>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

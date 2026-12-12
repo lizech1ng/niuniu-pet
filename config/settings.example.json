@@ -1,0 +1,13 @@
+{
+  "skin": "piggy",
+  "size": 220,
+  "always_on_top": true,
+  "show_key_popups": true,
+  "pos": null,
+  "timer_mode": "countdown",
+  "work_start_ts": null,
+  "work_start_date": "",
+  "off_work_time": "18:00",
+  "work_accum_sec": 0.0,
+  "work_paused": false
+}
