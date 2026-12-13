@@ -28,6 +28,10 @@ jobs:
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          # 仓库尚未开启 Pages 时自动开启，否则这一步会 404 失败，
+          # 表现为「Deploy GitHub Pages」工作流长期变红、下载页不更新。
+          enablement: true
 
       - name: Assemble static site
         run: |
