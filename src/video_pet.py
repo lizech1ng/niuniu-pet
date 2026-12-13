@@ -24,7 +24,6 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-import cv2
 import numpy as np
 from PIL import Image
 from PyQt6.QtCore import QPoint, QRectF, Qt, QThread, QTimer, pyqtSignal
@@ -53,15 +52,12 @@ from PyQt6.QtWidgets import (
     QWidgetAction,
 )
 
+from .env_check import data_dir as _env_data_dir, resource_dir as _env_resource_dir
 from .todo_dialog import TodoWindow
 from .work_timer import WorkTimerCard
 
-if getattr(sys, "frozen", False):
-    RESOURCE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
-    DATA_DIR = os.path.dirname(sys.executable)
-else:
-    RESOURCE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    DATA_DIR = RESOURCE_DIR
+RESOURCE_DIR = _env_resource_dir()
+DATA_DIR = _env_data_dir()
 
 BASE_DIR = RESOURCE_DIR
 SKINS_DIR = os.path.join(RESOURCE_DIR, "assets", "skins")
@@ -286,6 +282,28 @@ def _rgba_to_premult(rgba: np.ndarray) -> np.ndarray:
     a16 = rgba[:, :, 3:4].astype(np.uint16)
     out[:, :, :3] = ((rgba[:, :, :3].astype(np.uint16) * a16 + 127) // 255).astype(np.uint8)
     return out
+
+
+_FADE_SCALE = 256  # weights sum to 256, so uint16 math peaks at 255*256 = 65280 (no overflow)
+
+
+def blend_rgba(prev: np.ndarray, cur: np.ndarray, t: float) -> np.ndarray:
+    """Linear cross-fade between two premultiplied RGBA frames.
+
+    Pure NumPy integer math equivalent to ``cv2.addWeighted(prev, 1-t, cur, t, 0)``
+    with half-up rounding. Kept dependency-free so OpenCV is not needed at runtime
+    (OpenCV alone is ~110 MB and by far the most fragile wheel to install).
+    """
+    w_cur = int(round(max(0.0, min(1.0, t)) * _FADE_SCALE))
+    w_prev = _FADE_SCALE - w_cur
+    if w_prev == _FADE_SCALE:
+        return prev
+    if w_cur == _FADE_SCALE:
+        return cur
+    blended = prev.astype(np.uint16) * w_prev + cur.astype(np.uint16) * w_cur
+    blended += _FADE_SCALE // 2
+    blended >>= 8
+    return blended.astype(np.uint8)
 
 
 def _arrays_to_pixmaps(arrays: list[np.ndarray]) -> list[QPixmap]:
@@ -521,7 +539,6 @@ class VideoPetWidget(QWidget):
         # Stop previous loader cleanly if still running
         if self._loader is not None and self._loader.isRunning():
             self._loader.requestInterruption()
-            self._loader.quit()
             self._loader.wait(300)
 
         self._skin_token += 1
@@ -877,10 +894,24 @@ class VideoPetWidget(QWidget):
         if len(self._bubbles) > 14:
             self._bubbles = self._bubbles[-14:]
 
+    def _stop_loader(self, timeout_ms: int = 3000) -> None:
+        """Stop the background clip decoder without leaving a running QThread behind.
+
+        ``QThread.quit()`` only leaves the thread's event loop, and this loader has
+        none — it must be interrupted, otherwise Qt destroys a running QThread and
+        the process aborts on exit (0xC0000409 / "Destroyed while thread is still
+        running").
+        """
+        loader = self._loader
+        if loader is None or not loader.isRunning():
+            return
+        loader.requestInterruption()
+        if not loader.wait(timeout_ms):
+            loader.terminate()
+            loader.wait(1000)
+
     def quit_app(self) -> None:
-        if self._loader.isRunning():
-            self._loader.quit()
-            self._loader.wait(500)
+        self._stop_loader()
         self.input_detector.stop()
         self.timer_card.hide()
         self.todo_win.hide()
@@ -1185,7 +1216,10 @@ class VideoPetWidget(QWidget):
         pms, arrs, idx = self._current_clip_and_index()
 
         if self._prev_arr is not None and self._seam_t < 0.995:
-            out = cv2.addWeighted(self._prev_arr, 1.0 - self._seam_t, arrs[idx], self._seam_t, 0.0)
+            if self._prev_arr.shape == arrs[idx].shape:
+                out = blend_rgba(self._prev_arr, arrs[idx], self._seam_t)
+            else:
+                out = arrs[idx]
             h, w = out.shape[:2]
             qimg = QImage(out.data, w, h, w * 4, QImage.Format.Format_RGBA8888_Premultiplied)
             painter.drawImage(target, qimg)

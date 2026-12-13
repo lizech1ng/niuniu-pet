@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 1) 证明“照着 README 装依赖 + 跑源码”在干净的 Windows 机器上成立。
+  #    这正是别人部署时报“缺少环境”的地方，所以每种受支持的 Python 都跑一遍。
+  source:
+    name: Source / Python ${{ matrix.python }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install runtime dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Environment self-check
+        shell: pwsh
+        run: python main.py --check
+
+      - name: Compile + import smoke test
+        shell: pwsh
+        run: |
+          python -m compileall -q main.py src
+          python -c "import src.env_check, src.video_pet, src.work_timer, src.todo_dialog; print('imports ok')"
+
+      - name: Unit checks (blend helper vs reference math)
+        shell: pwsh
+        run: python -m tests.check_blend
+
+  # 2) 真正打一次包，并对产物跑 --check / --selftest。
+  #    以前打包脚本的 --add-data 相对路径在 PyInstaller 6 下会直接失败，
+  #    或者打出来的包缺资源；这里让 CI 先发现。
+  package:
+    name: Package (PyInstaller + smoke test)
+    needs: source
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install build dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Build portable package
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File packaging/build.ps1 -Version "0.0.0-ci"
+
+      - name: Report bundle size
+        shell: pwsh
+        run: |
+          $mb = [math]::Round(((Get-ChildItem dist\GogaPet -Recurse -File | Measure-Object Length -Sum).Sum)/1MB, 1)
+          "Portable bundle: $mb MB"
+          Get-ChildItem dist | Select-Object Name, Length | Format-Table -AutoSize | Out-String | Write-Host
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GogaPet-Windows-Portable-ci
+          path: dist/GogaPet-Windows-Portable.zip
+          if-no-files-found: error

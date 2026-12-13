@@ -145,11 +145,17 @@
           </div>
 
           <div class="code-box">
-            <div class="code-title">或者从源码运行（Python 3.10+）</div>
+            <div class="code-title">或者从源码运行（Windows + Python 3.10+ 64 位）</div>
             <pre><code>git clone https://github.com/zhx-ic/goga-pet.git
 cd goga-pet
-pip install -r requirements.txt
-python main.py</code></pre>
+powershell -ExecutionPolicy Bypass -File setup.ps1
+
+# 手动方式等价于：
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python main.py --check   # 环境自检
+.venv\Scripts\python main.py</code></pre>
+            <p class="code-hint">PyQt6 与 numpy 只提供 64 位 wheel，32 位 Python 一定装不上；装依赖请用 <code>python -m pip</code>，避免 pip 指向另一个解释器。</p>
           </div>
         </div>
       </div>
@@ -165,6 +171,21 @@ python main.py</code></pre>
           <details class="faq-item" open>
             <summary>首次运行安装包时被 Windows SmartScreen 拦截怎么办？</summary>
             <p>个人开源项目未购买商业代码签名证书，Windows 可能会弹出「Windows 已保护你的电脑」。点击 <strong>「更多信息 → 仍要运行」</strong> 即可；也可以直接查看全部开源代码并自行运行或打包。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>从源码运行报 ModuleNotFoundError: No module named 'PyQt6' / 'numpy'？</summary>
+            <p>说明依赖没进当前这个解释器。先确认 Python 是 <strong>64 位 3.10+</strong>（<code>python -c "import struct;print(struct.calcsize('P')*8)"</code> 输出 64），再用 <code>python -m pip install -r requirements.txt</code> 安装；<code>pip install</code> 有可能指向另一个 Python。执行 <code>python main.py --check</code> 会逐项列出缺什么。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>装依赖时报 Could not find a version that satisfies the requirement PyQt6？</summary>
+            <p>PyQt6 与 numpy 只提供 64 位 wheel，32 位 Python 或过新的预览版 Python 都会导致找不到可用版本。请安装 <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">Python 3.12 64 位</a>，装完用 <code>py -3.12 -m venv .venv</code> 建虚拟环境后重试；国内网络可加 <code>-i https://pypi.tuna.tsinghua.edu.cn/simple</code>。</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>双击 exe 没反应，或者窗口一闪就没了？</summary>
+            <p>绿色包里运行 <code>GogaPet.exe --check</code> 可以看到环境自检结果；崩溃信息写在同目录 <code>logs\goga-crash.log</code>。如果程序装在 Program Files 等只读目录，配置会自动改存到 <code>%LOCALAPPDATA%\GogaPet</code>，不需要管理员权限。</p>
           </details>
 
           <details class="faq-item">

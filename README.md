@@ -24,16 +24,45 @@
      - 解压后双击 `GogaPet.exe` 即可运行，配置保存在同目录 `config/` 文件夹中。
 2. 首次运行如果被 Windows SmartScreen 拦截，点击 **「更多信息 → 仍要运行」** 即可。
 
-### 方式二：从源码运行（Python 3.10+，Windows）
+### 方式二：从源码运行（Python 3.10+ 64 位，Windows）
 
-```bash
-git clone https://github.com/zhx-ic/goga-pet.git
-cd goga-pet
-pip install -r requirements.txt
-python main.py
+> 需要 **64 位** Python。PyQt6 / numpy 没有 32 位 wheel，32 位解释器装不上，这是最常见的「缺少环境」原因。
+
+**一键脚本（推荐）**：在项目目录右键「使用 PowerShell 运行」，或执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
 
-不想显示控制台黑框，可以直接双击 `launch_videopet.vbs`（要求 `pythonw.exe` 已在系统 `PATH` 中）。
+脚本会依次完成：挑选 Python（优先 3.12/3.13）→ 创建 `.venv` 虚拟环境 → 安装依赖（失败自动换清华镜像重试）→ 运行环境自检。无需管理员权限，也不会污染系统 Python。
+
+**手动安装**：
+
+```powershell
+git clone https://github.com/zhx-ic/goga-pet.git
+cd goga-pet
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py --check   # 环境自检，缺什么会直接告诉你
+.\.venv\Scripts\python.exe main.py
+```
+
+不想显示控制台黑框，可以双击 `launch_videopet.vbs`（它会优先使用 `.venv` 里的 `pythonw.exe`）。
+
+**只缺依赖、程序起不来？** 先跑自检，它会逐项列出 Python 版本、PyQt6、numpy、Pillow、Qt 平台插件、素材目录、配置写入权限等状态，并给出可执行的修复建议：
+
+```powershell
+python main.py --check      # 或 python main.py --doctor
+```
+
+### 方式三：自行打包
+
+```powershell
+python -m pip install -r requirements-dev.txt
+powershell -ExecutionPolicy Bypass -File packaging/build.ps1 -Version 1.0.0
+```
+
+打包脚本会自检 PyInstaller 与依赖是否齐全，并在打包完成后用 `--check` / `--selftest` 对产物做冒烟测试，缺资源会直接失败而不是发布一个跑不起来的包。
 
 ---
 
@@ -62,9 +91,11 @@ python main.py
 项目已内置一键打包脚本与 Inno Setup 安装程序配置，Windows 下本地打包只需：
 
 ```powershell
-pip install -r requirements.txt pyinstaller
+python -m pip install -r requirements-dev.txt
 powershell -ExecutionPolicy Bypass -File packaging/build.ps1 -Version 1.0.0
 ```
+
+> `requirements.txt` 只装**运行**所需依赖（PyQt6 / numpy / Pillow）；`requirements-dev.txt` 在此基础上追加 PyInstaller 与 opencv（后者只用于 `scripts/` 里重新生成动画素材，运行与打包都不需要它）。
 
 打包完成后会在 `dist/` 下生成：
 - `dist/GogaPet/GogaPet.exe`（独立运行目录）
@@ -95,13 +126,18 @@ iscc /DMyAppVersion=1.0.0 packaging/installer.iss
 
 ```text
 goga-pet/
-├── main.py                     # 程序入口与单实例互斥锁
-├── launch_videopet.vbs         # Windows 无黑框启动脚本
-├── requirements.txt            # Python 依赖
+├── main.py                     # 程序入口：环境预检 → 单实例互斥锁 → 启动窗口
+├── setup.ps1                   # 一键安装：挑 Python、建 .venv、装依赖、跑自检
+├── launch_videopet.vbs         # Windows 无黑框启动脚本（优先用 .venv）
+├── requirements.txt            # 运行依赖（PyQt6 / numpy / Pillow）
+├── requirements-dev.txt        # 开发依赖（+ PyInstaller / opencv）
 ├── src/
+│   ├── env_check.py            # 环境自检：依赖、Qt 插件、资源、配置写入权限
 │   ├── video_pet.py            # 桌宠主窗口、有限状态机(FSM)、全局输入轮询与托盘菜单
 │   ├── work_timer.py           # 奶油风上下班计时 / 下班倒计时悬浮卡片
 │   └── todo_dialog.py          # 奶油风今日待办悬浮清单
+├── tests/
+│   └── check_blend.py          # 纯 numpy 的帧混合校验（替代原 opencv 实现）
 ├── assets/
 │   ├── app_icon.ico            # 应用与托盘图标
 │   ├── offwork.webp            # 下班庆祝动画
@@ -109,19 +145,42 @@ goga-pet/
 │   └── skins/
 │       ├── piggy/              # 粉色小猪装 (idle/typing/mouse/slam/poster + meta.json)
 │       └── bear/               # 小熊家居服 (idle/typing/mouse/slam/poster + meta.json)
-├── scripts/                    # 视频精细抠图与透明 WebP 动画生成脚本
+├── scripts/                    # 视频精细抠图与透明 WebP 动画生成脚本（需 opencv）
 ├── packaging/
-│   ├── build.ps1               # PyInstaller 打包与压缩脚本
+│   ├── build.ps1               # PyInstaller 打包 + 产物冒烟测试 + 压缩脚本
 │   └── installer.iss           # Inno Setup Windows 安装包脚本
 ├── docs/                       # GitHub Pages 静态交互式下载展示页
 └── .github/workflows/
-    ├── release.yml             # Tag 触发自动构建 Windows Release
+    ├── release.yml             # Tag 触发：打包 + 安装包 + 发布 Release
+    ├── ci.yml                  # 每个 PR：多版本源码自检 + 打包冒烟测试
     └── pages.yml               # 自动部署 GitHub Pages
 ```
 
 ---
 
 ## 常见问题
+
+**部署/运行时提示缺少环境（`ModuleNotFoundError: No module named 'PyQt6'`、`numpy` 等）？**  
+先确认依赖装进了**你实际使用的那个解释器**，而不是别的 Python：
+
+```powershell
+python -m pip install -r requirements.txt   # 注意是 python -m pip，不是裸 pip
+python main.py --check                      # 逐项自检
+```
+
+用 `setup.ps1` 或 `.venv` 时，命令要换成 `.\.venv\Scripts\python.exe -m pip ...` / `.\.venv\Scripts\python.exe main.py --check`。`--check` 会把缺失的包、Qt 平台插件、素材目录、配置写入权限一次列清并给出修复命令。
+
+**`Could not find a version that satisfies the requirement PyQt6`？**  
+两种原因：① 装的是 **32 位** Python（PyQt6 / numpy 没有 32 位 wheel）；② Python 版本不在 wheel 支持范围内。装 64 位的 **Python 3.12** 最稳，然后 `setup.ps1 -Recreate` 重建虚拟环境。
+
+**`qt.qpa.plugin: Could not find the Qt platform plugin "windows"`？**  
+打包产物缺 `platforms/qwindows.dll`，或系统设置了 `QT_QPA_PLATFORM`/`QT_PLUGIN_PATH` 指向别处。先清掉这两个环境变量再运行；用官方 Release 包时可用 `GogaPet.exe --check` 定位（打包脚本现在会强制校验该文件存在，CI 也会跑一遍产物冒烟测试）。
+
+**双击后没反应/闪退？**  
+程序会把未捕获异常写到 `logs/goga-crash.log`（绿色版在程序目录，安装版在 `%LOCALAPPDATA%\GogaPet\logs\`）。也可以临时用 `python main.py` 或 `GogaPet.exe --selftest` 看输出。
+
+**装到 `Program Files` 后设置不保存？**  
+程序目录不可写时会自动把 `settings.json` / `todos.json` 回退到 `%LOCALAPPDATA%\GogaPet\config\`，`--check` 里会显示实际使用的数据目录。安装包默认「仅为我安装」，装到 `%LOCALAPPDATA%\Programs`，一般没有这个问题。
 
 **运行安装包时提示 Windows 已保护你的电脑（SmartScreen）？**  
 个人开源项目未购买商业代码签名证书，首次运行可能被 SmartScreen 拦截。点击「更多信息 → 仍要运行」即可；若不放心，可以直接审阅源码并按上方步骤从源码运行或自行打包。

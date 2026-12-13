@@ -1,4 +1,14 @@
-PyQt6>=6.6.0
-opencv-python>=4.9.0
-numpy>=1.26.0
-Pillow>=10.0.0
+# GogaPet 运行依赖 —— 只有这三个，纯 wheel 安装、无需编译。
+#
+# 推荐 Python 3.12 (64-bit)；3.10 / 3.11 / 3.13 均可。
+#   安装：python -m pip install -r requirements.txt
+#   自检：python main.py --check
+#
+# 说明：这里刻意不包含 opencv-python。程序此前只用过一次 cv2.addWeighted，
+# 现已改为纯 NumPy 实现（src/video_pet.py 的 blend_rgba），因此运行与打包
+# 都不再需要 OpenCV —— 它约 110 MB，是这类项目最容易装不上的依赖。
+# 重新生成 assets 里的抠图动画时才需要 OpenCV，见 requirements-dev.txt。
+
+PyQt6>=6.6,<7
+numpy>=1.26,<3
+Pillow>=10,<13

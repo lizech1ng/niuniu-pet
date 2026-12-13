@@ -1,0 +1,12 @@
+# 开发 / 打包 / 重新生成素材时使用。普通用户只需要 requirements.txt。
+#
+#   开发环境：python -m pip install -r requirements-dev.txt
+#   打安装包：powershell -ExecutionPolicy Bypass -File packaging/build.ps1
+
+-r requirements.txt
+
+# 仅 scripts/build_*.py 的抠图管线需要（运行时不需要，已从运行依赖移除）
+opencv-python>=4.9,<6
+
+# 打 Windows 可执行包
+pyinstaller>=6.6,<7

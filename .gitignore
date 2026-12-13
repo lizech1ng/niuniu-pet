@@ -18,6 +18,9 @@ dist/
 # Runtime user config & debug outputs
 config/settings.json
 config/todos.json
+logs/
+env-check.txt
+*.log
 assets/_debug/
 raw_videos/
 _cfg_bak/

@@ -547,6 +547,18 @@ body {
   line-height: 1.6;
 }
 
+.code-hint {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #c9bcb0;
+}
+
+.code-hint code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #ffd9b8;
+}
+
 /* FAQ */
 .faq-section {
   padding: 20px 0 64px;
