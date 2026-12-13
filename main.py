@@ -47,7 +47,21 @@ def _install_crash_handler() -> None:
         log_dir = os.path.join(env_check.data_dir(), "logs")
         os.makedirs(log_dir, exist_ok=True)
         log_path = os.path.join(log_dir, "goga-crash.log")
+        # 只保留最近的记录：超过 256 KB 就在启动时截断，避免日志无限增长。
+        try:
+            if os.path.getsize(log_path) > 256 * 1024:
+                os.replace(log_path, log_path + ".old")
+        except OSError:
+            pass
+        # faulthandler 需要一个打开的文件描述符，所以这里必须提前打开；
+        # 首次创建时写一行说明，避免用户看到一个空文件以为自己装错了。
+        is_new = not os.path.exists(log_path) or os.path.getsize(log_path) == 0
         log_file = open(log_path, "a", encoding="utf-8", buffering=1)
+        if is_new:
+            log_file.write(
+                "# GogaPet 崩溃日志：程序正常运行时本文件只有这两行说明，\n"
+                "# 一旦出现 Python 异常或原生崩溃，堆栈会追加在下面。\n"
+            )
     except Exception:
         return
 
