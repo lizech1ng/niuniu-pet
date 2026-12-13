@@ -68,9 +68,13 @@ if (-not (Test-Path $Entry)) { Fail "main.py not found at $Entry (run this from 
 if (-not (Test-Path $AssetsDir)) { Fail "assets/ not found at $AssetsDir (run this from a full clone)." }
 if (-not (Test-Path $IconPath)) { Fail "icon not found at $IconPath" }
 
+$versionMatch = Select-String -Path $Entry -Pattern '^APP_VERSION\s*=\s*"([^"]+)"' | Select-Object -First 1
+$sourceVersion = if ($versionMatch) { $versionMatch.Matches[0].Groups[1].Value } else { "0.0.0" }
 if (-not $Version) {
-    $match = Select-String -Path $Entry -Pattern '^APP_VERSION\s*=\s*"([^"]+)"' | Select-Object -First 1
-    $Version = if ($match) { $match.Matches[0].Groups[1].Value } else { "0.0.0" }
+    $Version = $sourceVersion
+} elseif ($Version -ne $sourceVersion) {
+    Write-Warning "Build version '$Version' does not match APP_VERSION='$sourceVersion' in main.py."
+    Write-Warning "The packaged app reports '$sourceVersion' from --version. Bump APP_VERSION in main.py to keep them in sync."
 }
 
 Write-Step "Building $AppName v$Version"

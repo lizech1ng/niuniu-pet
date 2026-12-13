@@ -46,6 +46,17 @@ INSTALL_HINT = (
     "或直接运行一键脚本：powershell -ExecutionPolicy Bypass -File setup.ps1"
 )
 
+# Printed instead of INSTALL_HINT inside a frozen build: there is no pip to run,
+# so the honest advice is "your download is incomplete", not "install packages".
+FROZEN_HINT = (
+    "这个可执行文件是绿色版，正常机器上不需要额外安装任何环境。\n"
+    "出现上面的错误通常意味着压缩包没有解压完整：\n"
+    "    1. 请先把整个 zip 完整解压到一个文件夹，再双击其中的 GogaPet.exe；\n"
+    "    2. 不要在压缩包预览窗口里直接运行，也不要只复制 exe 一个文件；\n"
+    "    3. 若仍然失败，改用安装版 GogaPet-Windows-Setup.exe，或重新下载。\n"
+    "同目录下的 env-check.txt / logs\\ 里有完整诊断信息（可提交 issue）。"
+)
+
 
 @dataclass
 class Row:
@@ -212,12 +223,16 @@ def render(rows: list[Row]) -> str:
     lines.append("=" * 46)
 
     failed = [r for r in rows if not r.ok and r.fatal]
+    frozen = bool(getattr(sys, "frozen", False))
     if failed:
-        lines.append("自检未通过：缺少运行环境。")
-        lines.append(INSTALL_HINT)
+        lines.append("自检未通过：安装文件不完整。" if frozen else "自检未通过：缺少运行环境。")
+        lines.append(FROZEN_HINT if frozen else INSTALL_HINT)
     else:
         warned = [r for r in rows if not r.ok]
-        lines.append("自检通过，可以运行：python main.py" if not warned else "自检通过（有警告，见上）。")
+        if warned:
+            lines.append("自检通过（有警告，见上）。")
+        else:
+            lines.append("自检通过，可以运行：" + (os.path.basename(sys.executable) if frozen else "python main.py"))
     lines.append("")
     return "\n".join(lines)
 
