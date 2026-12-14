@@ -257,7 +257,8 @@ body {
 
 .skin-tabs {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .skin-tab {
@@ -265,8 +266,8 @@ body {
   background: var(--surface-warm);
   color: var(--text-muted);
   border-radius: 999px;
-  padding: 6px 13px;
-  font-size: 13px;
+  padding: 5px 11px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.16s;
@@ -279,6 +280,7 @@ body {
 }
 
 .state-pill {
+  flex-shrink: 0;
   font-size: 12px;
   font-weight: 700;
   padding: 5px 12px;

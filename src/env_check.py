@@ -37,6 +37,10 @@ REQUIRED_ASSETS: tuple[str, ...] = (
     os.path.join("skins", "piggy", "meta.json"),
     os.path.join("skins", "bear", "idle.webp"),
     os.path.join("skins", "bear", "meta.json"),
+    os.path.join("skins", "christmas", "idle.webp"),
+    os.path.join("skins", "christmas", "meta.json"),
+    os.path.join("skins", "christmas_sweater", "idle.webp"),
+    os.path.join("skins", "christmas_sweater", "meta.json"),
 )
 
 INSTALL_HINT = (
@@ -194,8 +198,8 @@ def missing_packages() -> list[tuple[str, str]]:
 
 def collect(include_assets: bool = True) -> list[Row]:
     rows: list[Row] = [check_python(), check_platform()]
-    if not getattr(sys, "frozen", False):
-        rows.extend(probe_module(mod, dist) for mod, dist, _ in REQUIRED_MODULES)
+    # Always verify core runtime modules can actually be imported (catches broken DLLs in frozen builds too).
+    rows.extend(probe_module(mod, dist) for mod, dist, _ in REQUIRED_MODULES)
     rows.append(check_qt_platform_plugin())
     if include_assets:
         rows.append(check_assets())

@@ -5,8 +5,10 @@
 完全本地运行、免费开源。**不联网，也不记录或上传你输入的任何内容**——只感知按键按下与鼠标移动状态来驱动动画。
 
 <p align="center">
-  <img src="assets/skins/piggy/typing.webp" alt="粉色小猪装预览" width="220" />
-  <img src="assets/skins/bear/typing.webp" alt="小熊家居服预览" width="220" />
+  <img src="assets/skins/piggy/typing.webp" alt="粉色小猪装预览" width="180" />
+  <img src="assets/skins/bear/typing.webp" alt="小熊家居服预览" width="180" />
+  <img src="assets/skins/christmas/typing.webp" alt="圣诞红绒连帽预览" width="180" />
+  <img src="assets/skins/christmas_sweater/typing.webp" alt="圣诞毛衣装预览" width="180" />
 </p>
 
 想先在线逗逗它？访问 **[在线预览与下载页](https://zhx-ic.github.io/goga-pet/)**，直接用键盘和鼠标体验打字、晃鼠标、回车拍桌和换装效果，页面也会提供最新版本下载。
@@ -15,13 +17,16 @@
 
 ## 安装与使用
 
-### 方式一：下载安装包（推荐，Windows 10 / 11）
+### 方式一：下载免依赖成品包（强烈推荐，Windows 10 / 11，双击即玩）
 
-1. 前往 [Releases](https://github.com/zhx-ic/goga-pet/releases/latest) 或直接下载安装程序：
+> **⚠️ 重要提醒**：普通用户**请勿**点击 GitHub 页面右上角绿色按钮 `Code → Download ZIP`（那是开发者源码，需要自行安装 Python 和依赖）。
+> 请直接下载下方 **Releases** 里的成品包——**已内置 Python 运行时、PyQt6、numpy、Pillow 与 Visual C++ 运行库，目标电脑无需安装任何依赖，解压/安装后双击即用！**
+
+1. 前往 [Releases](https://github.com/zhx-ic/goga-pet/releases/latest) 或直接点击下载：
    - **标准安装包**：[`GogaPet-Windows-Setup.exe`](https://github.com/zhx-ic/goga-pet/releases/latest/download/GogaPet-Windows-Setup.exe)
      - 支持「仅为我安装」（无需管理员权限，公司/实验室电脑也能装）或「为所有用户安装」，可选创建桌面快捷方式与开机自启。
    - **绿色免安装版**：[`GogaPet-Windows-Portable.zip`](https://github.com/zhx-ic/goga-pet/releases/latest/download/GogaPet-Windows-Portable.zip)
-     - 解压后双击 `GogaPet.exe` 即可运行，配置保存在同目录 `config/` 文件夹中。
+     - 请**先完整解压整个压缩包**到一个文件夹，再双击 `GogaPet.exe` 即可运行（不要在压缩包预览窗口里直接双击），配置保存在同目录 `config/` 文件夹中。
 2. 首次运行如果被 Windows SmartScreen 拦截，点击 **「更多信息 → 仍要运行」** 即可。
 
 ### 方式二：从源码运行（Python 3.10+ 64 位，Windows）
@@ -74,8 +79,8 @@ powershell -ExecutionPolicy Bypass -File packaging/build.ps1 -Version 1.0.0
   - 敲击任意字符键，桌宠会无缝切换到打字状态并弹出彩色小键帽气泡（支持 `Ctrl+` / `Alt+` / `⇧` 组合键显示，气泡可在菜单中开关）。
   - 移动或点击鼠标时，桌宠会切换为滑动鼠标动作；打字优先级严格高于鼠标，不会互相打架。
   - 按下 **Enter 回车键**，触发高优先级的「拍桌」动作，状态机按轮廓帧自然衔接，不瞬移、无鬼影。
-- **双皮肤随时切换**：
-  - 内置 **粉色小猪装 (`piggy`)** 与 **小熊家居服 (`bear`)** 两套高精度抠图透明 WebP 动画皮肤，右键「👕 切换皮肤」即时生效。
+- **四套皮肤随时切换**：
+  - 内置 **粉色小猪装 (`piggy`)**、**小熊家居服 (`bear`)**、**圣诞红绒连帽 (`christmas`)** 与 **圣诞毛衣装 (`christmas_sweater`)** 四套高精度抠图透明 WebP 动画皮肤，右键「👕 切换皮肤」即时生效。
 - **单击桌宠 → 上下班计时卡片**：
   - 支持 **上班计时**（记录今日已专注时长，可暂停/继续/重置）与 **下班倒计时**（点击时间胶囊自定义下班时间，如 `18:00`），点击左上角太阳/月亮图标一键切换模式。
   - 下班倒计时归零时自动播放 **下班庆祝视频**，随后切换为可爱的 **下班摸鱼睡觉态**（带浮动 `Zzz` 动效），也可随时在右键菜单手动开关。

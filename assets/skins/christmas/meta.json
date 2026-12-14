@@ -1,0 +1,17 @@
+{
+  "id": "christmas",
+  "name": "圣诞红绒连帽",
+  "fps": 28.0,
+  "mouse_fps": 28.0,
+  "slam_fps": 32.0,
+  "idle_fps": 17.0,
+  "idle_frames": 55,
+  "typing_frames": 57,
+  "mouse_frames": 83,
+  "slam_frames": 46,
+  "frame_size": 440,
+  "slam_start_idle": 2.0,
+  "slam_start_retract": 8.0,
+  "slam_impact_frame": 33.0,
+  "slam_end_pose": "in"
+}

@@ -99,6 +99,10 @@ if ($LASTEXITCODE -ne 0) {
 # --specpath (_build/), not the current directory. Every path below is absolute;
 # that is what previously broke the build with
 #   ERROR: Unable to find '<repo>\_build\assets'.
+$SkinsDir = Join-Path $AssetsDir "skins"
+$OffworkPath = Join-Path $AssetsDir "offwork.webp"
+$OffworkSleepPath = Join-Path $AssetsDir "offwork_sleep.webp"
+
 $pyInstallerArgs = @(
     "-m", "PyInstaller"
     "--noconfirm"
@@ -108,7 +112,10 @@ $pyInstallerArgs = @(
     "--noupx"
     "--name", $AppName
     "--icon", $IconPath
-    "--add-data", "$AssetsDir;assets"
+    "--add-data", "$SkinsDir;assets\skins"
+    "--add-data", "$IconPath;assets"
+    "--add-data", "$OffworkPath;assets"
+    "--add-data", "$OffworkSleepPath;assets"
     "--paths", $RepoRoot
     "--distpath", $DistRoot
     "--workpath", $BuildDir
@@ -157,39 +164,77 @@ function Assert-BundleFile([string]$Pattern, [string]$Description) {
     return $hit.FullName
 }
 
+# Ensure MSVCP140.dll is also present at _internal\ root so clean Windows machines
+# without Visual C++ Redistributable installed never prompt for missing runtime DLLs.
+$internalDir = Join-Path $AppOutDir "_internal"
+$rootMsvcp = Join-Path $internalDir "MSVCP140.dll"
+if (-not (Test-Path $rootMsvcp)) {
+    $qtMsvcp = Get-ChildItem -Path $AppOutDir -Recurse -Filter "MSVCP140.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($qtMsvcp) {
+        Copy-Item -LiteralPath $qtMsvcp.FullName -Destination $rootMsvcp -Force
+        Write-Host "    copied MSVCP140.dll -> _internal\MSVCP140.dll"
+    }
+}
+
 # Assets must be reachable from sys._MEIPASS, i.e. <app>\_internal\assets\skins\...
-$null = Assert-BundleFile "idle.webp" "pet animation frames"
-$null = Assert-BundleFile "meta.json" "skin metadata"
+foreach ($skin in @("piggy", "bear", "christmas", "christmas_sweater")) {
+    $skinMeta = Join-Path $internalDir "assets\skins\$skin\meta.json"
+    if (-not (Test-Path $skinMeta)) { Fail "Bundle is incomplete: missing skin '$skin' ($skinMeta)" }
+    Write-Host "    ok  _internal\assets\skins\$skin\meta.json"
+}
 # Qt needs the Windows platform plugin or QApplication aborts immediately.
 $null = Assert-BundleFile "qwindows.dll" "Qt platform plugin"
 # PyQt6 / numpy link against the MSVC runtime.
 $null = Assert-BundleFile "VCRUNTIME140.dll" "MSVC runtime"
+$null = Assert-BundleFile "VCRUNTIME140_1.dll" "MSVC runtime (_1)"
+$null = Assert-BundleFile "MSVCP140.dll" "MSVC C++ runtime"
 
 $sizeMb = [math]::Round(((Get-ChildItem $AppOutDir -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB, 1)
 Write-Host "    bundle size: $sizeMb MB"
 
 # ------------------------------------------------------------ smoke test ---
 if (-not $SkipSmokeTest) {
-    Write-Step "Smoke-testing packaged exe (offline env check)"
-    $check = Start-Process -FilePath $ExePath -ArgumentList "--check" -PassThru -Wait
-    if ($check.ExitCode -ne 0) {
-        Fail "Packaged exe failed '--check' (exit $($check.ExitCode)). See $AppOutDir\env-check.txt"
+    # Isolate from host Python/Qt env vars to simulate a clean Windows PC without Python installed
+    $savedEnv = @{}
+    foreach ($k in @("PYTHONPATH", "PYTHONHOME", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH")) {
+        $savedEnv[$k] = [Environment]::GetEnvironmentVariable($k, "Process")
+        [Environment]::SetEnvironmentVariable($k, $null, "Process")
     }
-    $report = Join-Path $AppOutDir "env-check.txt"
-    # 必须按 UTF-8 读：exe 由 Python 写出 UTF-8，PS 5.1 默认按 cp936 解码会变乱码。
-    if (Test-Path $report) {
-        Get-Content -LiteralPath $report -Encoding UTF8 | Where-Object { $_ -match '^\[' } | ForEach-Object { Write-Host "    $_" }
-    }
-    else {
-        Write-Host "    (no env-check.txt written; run --check manually in a console)" -ForegroundColor Yellow
-    }
+    try {
+        Write-Step "Smoke-testing packaged exe (offline env check)"
+        $check = Start-Process -FilePath $ExePath -ArgumentList "--check" -PassThru -Wait
+        if ($check.ExitCode -ne 0) {
+            Fail "Packaged exe failed '--check' (exit $($check.ExitCode)). See $AppOutDir\env-check.txt"
+        }
+        $report = Join-Path $AppOutDir "env-check.txt"
+        # 必须按 UTF-8 读：exe 由 Python 写出 UTF-8，PS 5.1 默认按 cp936 解码会变乱码。
+        if (Test-Path $report) {
+            Get-Content -LiteralPath $report -Encoding UTF8 | Where-Object { $_ -match '^\[' } | ForEach-Object { Write-Host "    $_" }
+            Remove-Item -Force $report -ErrorAction SilentlyContinue
+        }
+        else {
+            Write-Host "    (no env-check.txt written; run --check manually in a console)" -ForegroundColor Yellow
+        }
 
-    Write-Step "Smoke-testing packaged exe (window + skin decode)"
-    $self = Start-Process -FilePath $ExePath -ArgumentList "--selftest" -PassThru -Wait
-    if ($self.ExitCode -ne 0) {
-        Fail "Packaged exe failed '--selftest' (exit $($self.ExitCode))."
+        Write-Step "Smoke-testing packaged exe (window + skin decode)"
+        $self = Start-Process -FilePath $ExePath -ArgumentList "--selftest" -PassThru -Wait
+        if ($self.ExitCode -ne 0) {
+            Fail "Packaged exe failed '--selftest' (exit $($self.ExitCode))."
+        }
+        $selfReport = Join-Path $AppOutDir "self-test.txt"
+        if (Test-Path $selfReport) {
+            Get-Content -LiteralPath $selfReport -Encoding UTF8 | ForEach-Object { Write-Host "    $_" }
+            Remove-Item -Force $selfReport -ErrorAction SilentlyContinue
+        }
+        # Remove transient smoke-test logs/config so the portable zip stays spotless
+        Remove-Item -Recurse -Force (Join-Path $AppOutDir "logs") -ErrorAction SilentlyContinue
+        Write-Host "    ok  window created and idle frames decoded"
     }
-    Write-Host "    ok  window created and idle frames decoded"
+    finally {
+        foreach ($k in $savedEnv.Keys) {
+            [Environment]::SetEnvironmentVariable($k, $savedEnv[$k], "Process")
+        }
+    }
 }
 else {
     Write-Host "==> Skipping smoke test (-SkipSmokeTest)" -ForegroundColor Yellow

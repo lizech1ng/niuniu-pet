@@ -1,0 +1,17 @@
+{
+  "id": "christmas_sweater",
+  "name": "圣诞毛衣装",
+  "fps": 26.0,
+  "mouse_fps": 26.0,
+  "slam_fps": 30.0,
+  "idle_fps": 18.0,
+  "idle_frames": 85,
+  "typing_frames": 97,
+  "mouse_frames": 97,
+  "slam_frames": 42,
+  "frame_size": 440,
+  "slam_start_idle": 1.0,
+  "slam_start_retract": 5.0,
+  "slam_impact_frame": 29.0,
+  "slam_end_pose": "in"
+}
