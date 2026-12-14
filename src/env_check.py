@@ -41,6 +41,10 @@ REQUIRED_ASSETS: tuple[str, ...] = (
     os.path.join("skins", "christmas", "meta.json"),
     os.path.join("skins", "christmas_sweater", "idle.webp"),
     os.path.join("skins", "christmas_sweater", "meta.json"),
+    os.path.join("skins", "suit", "idle.webp"),
+    os.path.join("skins", "suit", "meta.json"),
+    os.path.join("skins", "goga_king", "idle.webp"),
+    os.path.join("skins", "goga_king", "meta.json"),
 )
 
 INSTALL_HINT = (

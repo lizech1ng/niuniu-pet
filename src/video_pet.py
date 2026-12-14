@@ -336,7 +336,7 @@ def discover_skins() -> list[dict[str, Any]]:
     skins: list[dict[str, Any]] = []
     if not os.path.isdir(SKINS_DIR):
         return skins
-    preferred = ["piggy", "bear", "christmas", "christmas_sweater"]
+    preferred = ["piggy", "bear", "christmas", "christmas_sweater", "suit", "goga_king"]
     folders = sorted(os.listdir(SKINS_DIR))
     ordered = [f for f in preferred if f in folders] + [f for f in folders if f not in preferred]
     for folder in ordered:

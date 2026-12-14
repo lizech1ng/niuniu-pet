@@ -14,7 +14,7 @@ import sys
 from src import env_check
 
 APP_NAME = "GogaPet"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 MUTEX_NAME = "Global\\VideoPet_SingleInstance_v1"
 
 USAGE = """GogaPet — 咕咕嘎嘎视频桌宠

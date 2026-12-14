@@ -8,7 +8,9 @@
   <img src="assets/skins/piggy/typing.webp" alt="粉色小猪装预览" width="180" />
   <img src="assets/skins/bear/typing.webp" alt="小熊家居服预览" width="180" />
   <img src="assets/skins/christmas/typing.webp" alt="圣诞红绒连帽预览" width="180" />
-  <img src="assets/skins/christmas_sweater/typing.webp" alt="圣诞毛衣装预览" width="180" />
+  <img src="assets/skins/christmas_sweater/typing.webp" alt="圣诞毛衣装预览" width="150" />
+  <img src="assets/skins/suit/typing.webp" alt="精英小西装预览" width="130" />
+  <img src="assets/skins/goga_king/typing.webp" alt="咕嘎大王T恤预览" width="130" />
 </p>
 
 想先在线逗逗它？访问 **[在线预览与下载页](https://zhx-ic.github.io/goga-pet/)**，直接用键盘和鼠标体验打字、晃鼠标、回车拍桌和换装效果，页面也会提供最新版本下载。
@@ -79,8 +81,8 @@ powershell -ExecutionPolicy Bypass -File packaging/build.ps1 -Version 1.0.0
   - 敲击任意字符键，桌宠会无缝切换到打字状态并弹出彩色小键帽气泡（支持 `Ctrl+` / `Alt+` / `⇧` 组合键显示，气泡可在菜单中开关）。
   - 移动或点击鼠标时，桌宠会切换为滑动鼠标动作；打字优先级严格高于鼠标，不会互相打架。
   - 按下 **Enter 回车键**，触发高优先级的「拍桌」动作，状态机按轮廓帧自然衔接，不瞬移、无鬼影。
-- **四套皮肤随时切换**：
-  - 内置 **粉色小猪装 (`piggy`)**、**小熊家居服 (`bear`)**、**圣诞红绒连帽 (`christmas`)** 与 **圣诞毛衣装 (`christmas_sweater`)** 四套高精度抠图透明 WebP 动画皮肤，右键「👕 切换皮肤」即时生效。
+- **六套皮肤随时切换**：
+  - 内置 **粉色小猪装 (`piggy`)**、**小熊家居服 (`bear`)**、**圣诞红绒连帽 (`christmas`)**、**圣诞毛衣装 (`christmas_sweater`)**、**精英小西装 (`suit`)** 与 **咕嘎大王T恤 (`goga_king`)** 六套高精度抠图透明 WebP 动画皮肤，右键「👕 切换皮肤」即时生效。
 - **单击桌宠 → 上下班计时卡片**：
   - 支持 **上班计时**（记录今日已专注时长，可暂停/继续/重置）与 **下班倒计时**（点击时间胶囊自定义下班时间，如 `18:00`），点击左上角太阳/月亮图标一键切换模式。
   - 下班倒计时归零时自动播放 **下班庆祝视频**，随后切换为可爱的 **下班摸鱼睡觉态**（带浮动 `Zzz` 动效），也可随时在右键菜单手动开关。
