@@ -140,6 +140,7 @@ KEY_SPECS: dict[int, tuple[str, float]] = {
 
 VK_LBUTTON = 0x01
 VK_RBUTTON = 0x02
+VK_MBUTTON = 0x04
 VK_RETURN = 0x0D
 VK_SHIFT = 0x10
 VK_CONTROL = 0x11
@@ -188,6 +189,10 @@ class GlobalInputDetector:
         pt = POINT()
         self._user32.GetCursorPos(ctypes.byref(pt))
         self._prev_cursor = (pt.x, pt.y)
+        self._mouse_accum = 0.0
+        # Drain initial mouse button latch bits
+        for mvk in (VK_LBUTTON, VK_RBUTTON, VK_MBUTTON):
+            self._user32.GetAsyncKeyState(mvk)
 
     def stop(self) -> None:
         pass
@@ -235,14 +240,29 @@ class GlobalInputDetector:
                 prefix = "⇧"
             pressed_events.append((f"{prefix}{base_label}", norm_x))
 
-        # Mouse movement (>= 5 px to ignore sensor jitter) or mouse button click
+        # Responsive mouse movement detector: catches both fast flicks (>=2px/tick)
+        # AND slow gentle drags/trackpad glides via a short-term accumulator (>=3px total).
         pt = POINT()
         self._user32.GetCursorPos(ctypes.byref(pt))
         dx = pt.x - self._prev_cursor[0]
         dy = pt.y - self._prev_cursor[1]
         self._prev_cursor = (pt.x, pt.y)
-        mouse_moved = (dx * dx + dy * dy) >= 25
-        mouse_clicked = self._is_down(VK_LBUTTON) or self._is_down(VK_RBUTTON)
+        step_dist = math.hypot(dx, dy)
+        if step_dist > 0.0:
+            self._mouse_accum += step_dist
+        else:
+            self._mouse_accum *= 0.72
+            if self._mouse_accum < 0.25:
+                self._mouse_accum = 0.0
+
+        mouse_moved = (step_dist >= 2.0) or (self._mouse_accum >= 3.0)
+        if mouse_moved:
+            self._mouse_accum = 0.0
+
+        mouse_clicked = any(
+            bool(int(self._user32.GetAsyncKeyState(mvk)) & 0x8001)
+            for mvk in (VK_LBUTTON, VK_RBUTTON, VK_MBUTTON)
+        )
         mouse_active = mouse_moved or mouse_clicked
 
         return pressed_events, any_non_enter_typing, enter_pressed, mouse_active, True
@@ -451,8 +471,9 @@ class VideoPetWidget(QWidget):
 
         self._last_key_time = -10.0
         self._last_mouse_time = -10.0
-        self._typing_debounce_sec = 0.85
-        self._mouse_debounce_sec = 0.38
+        self._typing_debounce_sec = 0.65
+        self._mouse_debounce_sec = 0.52
+        self.mouse_loop_start = 12.0
         self._slam_impact_fired = False
         self._shake_timer = 0.0
 
@@ -530,6 +551,7 @@ class VideoPetWidget(QWidget):
         self.fps = float(meta.get("fps", 22.38))
         self.idle_fps = float(meta.get("idle_fps", self.fps))
         self.mouse_fps = float(meta.get("mouse_fps", 22.38))
+        self.mouse_loop_start = float(meta.get("mouse_loop_start", 12.0))
         self.slam_fps = float(meta.get("slam_fps", 30.0))
         self.slam_start_idle = float(meta.get("slam_start_idle", 2.0))
         self.slam_start_retract = float(meta.get("slam_start_retract", 14.0))
@@ -960,9 +982,16 @@ class VideoPetWidget(QWidget):
             self.update()
             return
 
-        # Strict priority: Enter > Keyboard Typing > Mouse Movement > Idle
-        typing_wanted = bool(self.typing_frames) and ((now - self._last_key_time) <= self._typing_debounce_sec)
-        mouse_wanted = bool(self.mouse_frames) and (not typing_wanted) and ((now - self._last_mouse_time) <= self._mouse_debounce_sec)
+        # Priority: Enter > active typing > mouse movement > idle.
+        # If the user just moved the mouse and hasn't pressed a key for >= 0.25s,
+        # let mouse take over smoothly instead of waiting for the full typing tail!
+        key_age = now - self._last_key_time
+        mouse_age = now - self._last_mouse_time
+        mouse_fresh = bool(self.mouse_frames) and (mouse_age <= self._mouse_debounce_sec)
+        typing_wanted = bool(self.typing_frames) and (key_age <= self._typing_debounce_sec)
+        if typing_wanted and mouse_fresh and (key_age > 0.25) and (mouse_age <= 0.12):
+            typing_wanted = False
+        mouse_wanted = mouse_fresh and (not typing_wanted)
 
         # Priority 1: Enter desk-slam
         if enter_pressed and self.slam_frames:
@@ -1021,17 +1050,29 @@ class VideoPetWidget(QWidget):
                 self._typing_idx = 0.0
                 self._typing_dir = 1.0
             elif not mouse_wanted:
-                self._snapshot_seam(0.10)
-                self._idle_idx = 0.0
-                self._idle_dir = 1.0
-                self._state = "idle"
+                # Smoothly retract hand back to idle pose instead of snapping abruptly
+                if self._mouse_idx > 1.0 and self._mouse_idx <= min(float(n_mouse - 1), self.mouse_loop_start + 6.0):
+                    self._mouse_idx = max(0.0, self._mouse_idx - self.mouse_fps * 2.2 * dt)
+                else:
+                    self._snapshot_seam(0.10)
+                    self._idle_idx = 0.0
+                    self._idle_dir = 1.0
+                    self._state = "idle"
+                if self._mouse_idx <= 0.5:
+                    self._snapshot_seam(0.08)
+                    self._idle_idx = 0.0
+                    self._idle_dir = 1.0
+                    self._state = "idle"
             else:
-                self._mouse_idx += self._mouse_dir * self.mouse_fps * dt
+                loop_lo = min(float(max(0, n_mouse - 8)), self.mouse_loop_start)
+                # Fast-forward initial reach to mouse (2.4x) so hand snaps onto mouse immediately!
+                speed_mul = 2.40 if (self._mouse_dir > 0 and self._mouse_idx < loop_lo) else 1.0
+                self._mouse_idx += self._mouse_dir * self.mouse_fps * speed_mul * dt
                 if self._mouse_idx >= n_mouse - 1:
                     self._mouse_idx = float(n_mouse - 1)
                     self._mouse_dir = -1.0
-                elif self._mouse_idx <= 0.0:
-                    self._mouse_idx = 0.0
+                elif self._mouse_dir < 0 and self._mouse_idx <= loop_lo:
+                    self._mouse_idx = loop_lo
                     self._mouse_dir = 1.0
 
         elif self._state == "enter_typing":
