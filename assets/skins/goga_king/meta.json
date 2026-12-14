@@ -5,13 +5,13 @@
   "mouse_fps": 26.0,
   "slam_fps": 32.0,
   "idle_fps": 18.0,
+  "slam_start_idle": 2.0,
+  "slam_start_retract": 8.0,
+  "slam_impact_frame": 31.0,
+  "slam_end_pose": "in",
   "idle_frames": 85,
   "typing_frames": 97,
   "mouse_frames": 97,
   "slam_frames": 46,
-  "frame_size": 440,
-  "slam_start_idle": 2.0,
-  "slam_start_retract": 8.0,
-  "slam_impact_frame": 31.0,
-  "slam_end_pose": "in"
+  "frame_size": 440
 }
