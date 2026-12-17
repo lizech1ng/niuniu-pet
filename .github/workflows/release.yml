@@ -110,7 +110,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
-          name: "咕咕嘎嘎视频桌宠 ${{ steps.version.outputs.tag }}"
+          name: "妞妞桌宠 ${{ steps.version.outputs.tag }}"
           generate_release_notes: true
           body: |
             ## 下载说明（Windows 10 / 11）
@@ -118,12 +118,13 @@ jobs:
             - **标准安装包（推荐）**：下载 `GogaPet-Windows-Setup.exe`，支持「仅为我安装」（无需管理员权限），可选桌面快捷方式与开机自启。
             - **绿色免安装版**：下载 `GogaPet-Windows-Portable.zip`，解压后双击 `GogaPet.exe` 即可运行（无需安装 Python）。
 
+            默认形象为小猫妞妞（蓝金渐层），另含草莓披肩、青蛙雨衣、星月魔法师等换装。
             发布包已内置 Python 运行时与全部依赖，目标机器**不需要**预装 Python / PyQt6 / numpy，也不需要装 Visual C++ 运行库。
             校验下载完整性：`certutil -hashfile <file> SHA256`，与 `SHA256SUMS.txt` 比对。
 
             > 首次运行如遇 Windows SmartScreen 提示，点击「更多信息 → 仍要运行」即可。
             > 运行异常请查看安装目录下的 `logs\goga-crash.log`，或执行 `GogaPet.exe --check`。
-            > 在线体验与下载页：https://zhx-ic.github.io/goga-pet/
+            > 仓库：https://github.com/lizech1ng/niuniu-pet
           files: |
             dist/GogaPet-Windows-Setup.exe
             dist/GogaPet-Windows-Portable.zip
