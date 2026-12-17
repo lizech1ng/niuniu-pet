@@ -1,0 +1,20 @@
+{
+  "id": "niuniu_berry",
+  "name": "妞妞 · 草莓披肩",
+  "frame_size": 418,
+  "fps": 30,
+  "idle_fps": 10,
+  "mouse_fps": 12,
+  "mouse_loop_start": 2,
+  "slam_fps": 30,
+  "slam_start_idle": 0,
+  "slam_start_retract": 1,
+  "slam_impact_frame": 9,
+  "slam_end_pose": "out",
+  "offwork_fps": 10,
+  "idle_frames": 20,
+  "typing_frames": 31,
+  "mouse_frames": 12,
+  "slam_frames": 17,
+  "offwork_frames": 20
+}

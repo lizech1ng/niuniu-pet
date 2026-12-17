@@ -1,9 +1,15 @@
 # 咕咕嘎嘎视频桌宠 (GogaPet)
 
-一只住在你 Windows 桌面上的「咕咕嘎嘎」视频桌宠。你敲键盘，它也跟着疯狂打字；你晃鼠标，它扭手帮你挪鼠标；你用力敲下回车，它直接拍桌庆祝；下班倒计时一到，它还会换上睡衣进入下班庆祝模式。
+默认桌宠是蓝金渐层小猫妞妞。你敲键盘，它也跟着疯狂打字；你晃鼠标，它扭手帮你挪鼠标；你用力敲下回车，它直接拍桌庆祝；下班倒计时一到，它还会举爪庆祝，然后趴在键盘上睡觉。
 
 完全本地运行、免费开源。**不联网，也不记录或上传你输入的任何内容**——只感知按键按下与鼠标移动状态来驱动动画。
 
+<p align="center">
+  <img src="assets/skins/niuniu/typing.webp" alt="蓝金渐层妞妞" width="180" />
+  <img src="assets/skins/niuniu_berry/typing.webp" alt="妞妞 · 草莓披肩" width="180" />
+  <img src="assets/skins/niuniu_frog/typing.webp" alt="妞妞 · 青蛙雨衣" width="180" />
+  <img src="assets/skins/niuniu_magic/typing.webp" alt="妞妞 · 星月魔法师" width="180" />
+</p>
 <p align="center">
   <img src="assets/skins/piggy/typing.webp" alt="粉色小猪装预览" width="180" />
   <img src="assets/skins/bear/typing.webp" alt="小熊家居服预览" width="180" />
@@ -81,8 +87,8 @@ powershell -ExecutionPolicy Bypass -File packaging/build.ps1 -Version 1.0.0
   - 敲击任意字符键，桌宠会无缝切换到打字状态并弹出彩色小键帽气泡（支持 `Ctrl+` / `Alt+` / `⇧` 组合键显示，气泡可在菜单中开关）。
   - 移动或点击鼠标时，桌宠会切换为滑动鼠标动作；打字优先级严格高于鼠标，不会互相打架。
   - 按下 **Enter 回车键**，触发高优先级的「拍桌」动作，状态机按轮廓帧自然衔接，不瞬移、无鬼影。
-- **六套皮肤随时切换**：
-  - 内置 **粉色小猪装 (`piggy`)**、**小熊家居服 (`bear`)**、**圣诞红绒连帽 (`christmas`)**、**圣诞毛衣装 (`christmas_sweater`)**、**精英小西装 (`suit`)** 与 **咕嘎大王T恤 (`goga_king`)** 六套高精度抠图透明 WebP 动画皮肤，右键「👕 切换皮肤」即时生效。
+- **十套皮肤随时切换**：
+  - 内置 **小猫妞妞 (`niuniu`)**、**妞妞 · 草莓披肩**、**妞妞 · 青蛙雨衣**、**妞妞 · 星月魔法师**、**粉色小猪装 (`piggy`)**、**小熊家居服 (`bear`)**、**圣诞红绒连帽 (`christmas`)**、**圣诞毛衣装 (`christmas_sweater`)**、**精英小西装 (`suit`)** 与 **咕嘎大王T恤 (`goga_king`)** 十套透明 WebP 动画皮肤，右键「👕 切换皮肤」即时生效。
 - **单击桌宠 → 上下班计时卡片**：
   - 支持 **上班计时**（记录今日已专注时长，可暂停/继续/重置）与 **下班倒计时**（点击时间胶囊自定义下班时间，如 `18:00`），点击左上角太阳/月亮图标一键切换模式。
   - 下班倒计时归零时自动播放 **下班庆祝视频**，随后切换为可爱的 **下班摸鱼睡觉态**（带浮动 `Zzz` 动效），也可随时在右键菜单手动开关。
@@ -150,6 +156,10 @@ goga-pet/
 │   ├── offwork.webp            # 下班庆祝动画
 │   ├── offwork_sleep.webp      # 下班睡觉静态图
 │   └── skins/
+│       ├── niuniu/            # 默认蓝金渐层小猫，含专属下班和睡眠动画
+│       ├── niuniu_berry/      # 草莓披肩
+│       ├── niuniu_frog/       # 青蛙雨衣
+│       ├── niuniu_magic/      # 星月魔法师
 │       ├── piggy/              # 粉色小猪装 (idle/typing/mouse/slam/poster + meta.json)
 │       └── bear/               # 小熊家居服 (idle/typing/mouse/slam/poster + meta.json)
 ├── scripts/                    # 视频精细抠图与透明 WebP 动画生成脚本（需 opencv）

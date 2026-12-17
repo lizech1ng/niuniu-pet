@@ -177,7 +177,7 @@ if (-not (Test-Path $rootMsvcp)) {
 }
 
 # Assets must be reachable from sys._MEIPASS, i.e. <app>\_internal\assets\skins\...
-foreach ($skin in @("piggy", "bear", "christmas", "christmas_sweater", "suit", "goga_king")) {
+foreach ($skin in @("niuniu", "niuniu_berry", "niuniu_frog", "niuniu_magic", "piggy", "bear", "christmas", "christmas_sweater", "suit", "goga_king")) {
     $skinMeta = Join-Path $internalDir "assets\skins\$skin\meta.json"
     if (-not (Test-Path $skinMeta)) { Fail "Bundle is incomplete: missing skin '$skin' ($skinMeta)" }
     Write-Host "    ok  _internal\assets\skins\$skin\meta.json"

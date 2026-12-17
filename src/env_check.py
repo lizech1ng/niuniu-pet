@@ -33,6 +33,12 @@ REQUIRED_ASSETS: tuple[str, ...] = (
     "app_icon.ico",
     "offwork.webp",
     "offwork_sleep.webp",
+    *(os.path.join("skins", skin, name)
+      for skin in ("niuniu", "niuniu_berry", "niuniu_frog", "niuniu_magic")
+      for name in (
+        "meta.json", "poster.webp", "idle.webp", "typing.webp", "mouse.webp",
+        "slam.webp", "offwork.webp", "offwork_sleep.webp",
+    )),
     os.path.join("skins", "piggy", "idle.webp"),
     os.path.join("skins", "piggy", "meta.json"),
     os.path.join("skins", "bear", "idle.webp"),

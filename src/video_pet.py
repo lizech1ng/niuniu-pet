@@ -270,7 +270,7 @@ class GlobalInputDetector:
 
 def load_settings() -> dict[str, Any]:
     data: dict[str, Any] = {
-        "skin": "piggy",
+        "skin": "niuniu",
         "size": 300,
         "always_on_top": True,
         "show_key_popups": True,
@@ -356,7 +356,7 @@ def discover_skins() -> list[dict[str, Any]]:
     skins: list[dict[str, Any]] = []
     if not os.path.isdir(SKINS_DIR):
         return skins
-    preferred = ["piggy", "bear", "christmas", "christmas_sweater", "suit", "goga_king"]
+    preferred = ["niuniu", "niuniu_berry", "niuniu_frog", "niuniu_magic", "piggy", "bear", "christmas", "christmas_sweater", "suit", "goga_king"]
     folders = sorted(os.listdir(SKINS_DIR))
     ordered = [f for f in preferred if f in folders] + [f for f in folders if f not in preferred]
     for folder in ordered:
@@ -370,6 +370,11 @@ def discover_skins() -> list[dict[str, Any]]:
             except Exception:
                 pass
     return skins
+
+
+def skin_asset(skin_dir: str, fallback: str) -> str:
+    local = os.path.join(skin_dir, os.path.basename(fallback))
+    return local if os.path.isfile(local) else fallback
 
 
 class ClipLoaderThread(QThread):
@@ -393,10 +398,11 @@ class ClipLoaderThread(QThread):
                 if self.isInterruptionRequested():
                     return
                 self.clip_ready.emit(self._token, tag, arrays)
-        if self._load_offwork and os.path.isfile(OFFWORK_PATH):
+        offwork = skin_asset(self._skin_dir, OFFWORK_PATH)
+        if self._load_offwork and os.path.isfile(offwork):
             if self.isInterruptionRequested():
                 return
-            arrays = decode_webp_clip(OFFWORK_PATH)
+            arrays = decode_webp_clip(offwork)
             if self.isInterruptionRequested():
                 return
             self.clip_ready.emit(self._token, "offwork", arrays)
@@ -420,7 +426,7 @@ class VideoPetWidget(QWidget):
         if not self.skins_info:
             raise RuntimeError(f"No skins found in {SKINS_DIR}")
 
-        cur_skin = str(self.settings.get("skin", "piggy"))
+        cur_skin = str(self.settings.get("skin", "niuniu"))
         if not any(s["id"] == cur_skin for s in self.skins_info):
             cur_skin = self.skins_info[0]["id"]
             self.settings["skin"] = cur_skin
@@ -450,8 +456,7 @@ class VideoPetWidget(QWidget):
         self.offwork_arrs: list[np.ndarray] = []
         self.offwork_sleep_frames: list[QPixmap] = []
         self.offwork_sleep_arrs: list[np.ndarray] = []
-        if os.path.isfile(OFFWORK_SLEEP_PATH):
-            self.offwork_sleep_frames, self.offwork_sleep_arrs = load_single_poster(OFFWORK_SLEEP_PATH)
+        self._offwork_path = ""
         self.offwork_fps = 30.0
         self._offwork_idx = 0.0
         self._offwork_mode = False
@@ -509,7 +514,7 @@ class VideoPetWidget(QWidget):
         self._apply_window_flags(initial=True)
         size = int(self.settings.get("size", 300))
         self.setFixedSize(size, size)
-        self.setWindowTitle("咕咕嘎嘎视频桌宠")
+        self.setWindowTitle("妞妞桌宠")
         if os.path.exists(ICON_PATH):
             self.setWindowIcon(QIcon(ICON_PATH))
 
@@ -548,6 +553,13 @@ class VideoPetWidget(QWidget):
         info = next((s for s in self.skins_info if s["id"] == skin_id), self.skins_info[0])
         self._skin_id = info["id"]
         meta = info["meta"]
+        offwork = skin_asset(info["dir"], OFFWORK_PATH)
+        if offwork != self._offwork_path:
+            self._offwork_path = offwork
+            self.offwork_frames, self.offwork_arrs = [], []
+        sleep = skin_asset(info["dir"], OFFWORK_SLEEP_PATH)
+        self.offwork_sleep_frames, self.offwork_sleep_arrs = load_single_poster(sleep) if os.path.isfile(sleep) else ([], [])
+        self.offwork_fps = float(meta.get("offwork_fps", 30.0))
         self.fps = float(meta.get("fps", 22.38))
         self.idle_fps = float(meta.get("idle_fps", self.fps))
         self.mouse_fps = float(meta.get("mouse_fps", 22.38))
@@ -691,7 +703,7 @@ class VideoPetWidget(QWidget):
         self.tray = QSystemTrayIcon(self)
         if os.path.exists(ICON_PATH):
             self.tray.setIcon(QIcon(ICON_PATH))
-        self.tray.setToolTip("咕咕嘎嘎视频桌宠 · 右键调节大小或退出")
+        self.tray.setToolTip("妞妞桌宠 · 右键调节大小或退出")
         self.tray.activated.connect(self._on_tray_activated)
         self.tray.setContextMenu(self._build_menu())
         self.tray.show()
